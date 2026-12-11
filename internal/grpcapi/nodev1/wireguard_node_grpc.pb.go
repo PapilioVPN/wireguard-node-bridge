@@ -29,6 +29,7 @@ const (
 	Node_GetPeerTraffic_FullMethodName      = "/papiliovpn.wireguard.node.v1.Node/GetPeerTraffic"
 	Node_GetPeerActivity_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/GetPeerActivity"
 	Node_GetRuntimeStats_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/GetRuntimeStats"
+	Node_OpenLogs_FullMethodName            = "/papiliovpn.wireguard.node.v1.Node/OpenLogs"
 )
 
 // NodeClient is the client API for Node service.
@@ -45,6 +46,7 @@ type NodeClient interface {
 	GetPeerTraffic(ctx context.Context, in *PeerTrafficRequest, opts ...grpc.CallOption) (*PeerTrafficResult, error)
 	GetPeerActivity(ctx context.Context, in *PeerActivityRequest, opts ...grpc.CallOption) (*PeerActivityResult, error)
 	GetRuntimeStats(ctx context.Context, in *RuntimeStatsRequest, opts ...grpc.CallOption) (*RuntimeStatsResult, error)
+	OpenLogs(ctx context.Context, in *LogRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogRecord], error)
 }
 
 type nodeClient struct {
@@ -158,6 +160,25 @@ func (c *nodeClient) GetRuntimeStats(ctx context.Context, in *RuntimeStatsReques
 	return out, nil
 }
 
+func (c *nodeClient) OpenLogs(ctx context.Context, in *LogRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogRecord], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &Node_ServiceDesc.Streams[1], Node_OpenLogs_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[LogRequest, LogRecord]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Node_OpenLogsClient = grpc.ServerStreamingClient[LogRecord]
+
 // NodeServer is the server API for Node service.
 // All implementations must embed UnimplementedNodeServer
 // for forward compatibility.
@@ -172,6 +193,7 @@ type NodeServer interface {
 	GetPeerTraffic(context.Context, *PeerTrafficRequest) (*PeerTrafficResult, error)
 	GetPeerActivity(context.Context, *PeerActivityRequest) (*PeerActivityResult, error)
 	GetRuntimeStats(context.Context, *RuntimeStatsRequest) (*RuntimeStatsResult, error)
+	OpenLogs(*LogRequest, grpc.ServerStreamingServer[LogRecord]) error
 	mustEmbedUnimplementedNodeServer()
 }
 
@@ -211,6 +233,9 @@ func (UnimplementedNodeServer) GetPeerActivity(context.Context, *PeerActivityReq
 }
 func (UnimplementedNodeServer) GetRuntimeStats(context.Context, *RuntimeStatsRequest) (*RuntimeStatsResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetRuntimeStats not implemented")
+}
+func (UnimplementedNodeServer) OpenLogs(*LogRequest, grpc.ServerStreamingServer[LogRecord]) error {
+	return status.Error(codes.Unimplemented, "method OpenLogs not implemented")
 }
 func (UnimplementedNodeServer) mustEmbedUnimplementedNodeServer() {}
 func (UnimplementedNodeServer) testEmbeddedByValue()              {}
@@ -402,6 +427,17 @@ func _Node_GetRuntimeStats_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Node_OpenLogs_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(LogRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(NodeServer).OpenLogs(m, &grpc.GenericServerStream[LogRequest, LogRecord]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Node_OpenLogsServer = grpc.ServerStreamingServer[LogRecord]
+
 // Node_ServiceDesc is the grpc.ServiceDesc for Node service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -451,6 +487,11 @@ var Node_ServiceDesc = grpc.ServiceDesc{
 			StreamName:    "UpdatePeersChunked",
 			Handler:       _Node_UpdatePeersChunked_Handler,
 			ClientStreams: true,
+		},
+		{
+			StreamName:    "OpenLogs",
+			Handler:       _Node_OpenLogs_Handler,
+			ServerStreams: true,
 		},
 	},
 	Metadata: "wireguard_node.proto",

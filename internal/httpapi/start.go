@@ -80,6 +80,10 @@ func (c *Client) send(ctx context.Context, method, route, contentType string, bo
 	if output != nil && response.StatusCode == http.StatusOK {
 		return decoder.Decode(output)
 	}
+	return decodeFailure(decoder)
+}
+
+func decodeFailure(decoder *json.Decoder) error {
 	var out struct {
 		Code string `json:"code"`
 	}

@@ -85,6 +85,9 @@ func wireError(err error) error {
 	case codes.DeadlineExceeded:
 		return context.DeadlineExceeded
 	case codes.ResourceExhausted:
+		if st.Message() == "log_lag" {
+			return &contract.Error{Code: "log_lag"}
+		}
 		return &contract.Error{Code: "request_too_large"}
 	}
 	switch st.Message() {

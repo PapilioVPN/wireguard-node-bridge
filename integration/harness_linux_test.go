@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -33,6 +34,12 @@ func nativeBinary(t *testing.T) string {
 
 func startNode(t *testing.T, binary, transport string, delay bool, settings ...string) (*bridge.Client, string) {
 	t.Helper()
+	client, socket, _ := launchNode(t, binary, transport, delay, settings...)
+	return client, socket
+}
+
+func launchNode(t *testing.T, binary, transport string, delay bool, settings ...string) (*bridge.Client, string, func()) {
+	t.Helper()
 	dir, err := os.MkdirTemp("", "pvnwg-")
 	if err != nil {
 		t.Fatal(err)
@@ -45,7 +52,7 @@ func startNode(t *testing.T, binary, transport string, delay bool, settings ...s
 		args = append([]string{"strace", "-qq", "-f", "-o", filepath.Join(dir, "native.trace"),
 			"-e", "trace=sendmsg,sendto", "-e", "inject=sendmsg,sendto:delay_enter=125ms"}, args...)
 	}
-	stop := launch(t, exec.Command(args[0], args[1:]...))
+	stop := sync.OnceFunc(launch(t, exec.Command(args[0], args[1:]...)))
 	t.Cleanup(stop)
 	wait(t, 6*time.Second, func() bool {
 		_, h := os.Stat(httpSocket)
@@ -71,7 +78,7 @@ func startNode(t *testing.T, binary, transport string, delay bool, settings ...s
 		}
 	}
 	t.Cleanup(client.CloseIdleConnections)
-	return client, httpSocket
+	return client, httpSocket, stop
 }
 
 func launch(t *testing.T, proc *exec.Cmd) func() {
