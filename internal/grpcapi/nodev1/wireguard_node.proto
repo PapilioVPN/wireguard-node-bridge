@@ -16,6 +16,7 @@ service Node {
   rpc GetPeerActivity(PeerActivityRequest) returns (PeerActivityResult);
   rpc GetRuntimeStats(RuntimeStatsRequest) returns (RuntimeStatsResult);
   rpc OpenLogs(LogRequest) returns (stream LogRecord);
+  rpc ProbeEgress(EgressRequest) returns (EgressResult);
 }
 
 message Empty {}
@@ -157,4 +158,16 @@ message LogRequest {
 message LogRecord {
   uint64 sequence = 1;
   string detail = 2;
+}
+
+message EgressRequest {
+  string execution_id = 1;
+}
+
+message EgressResult {
+  string device = 1;
+  bool reachable = 2;
+  uint32 http_status = 3;
+  uint64 elapsed_nanoseconds = 4;
+  int64 observed_unix = 5;
 }

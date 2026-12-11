@@ -30,6 +30,7 @@ const (
 	Node_GetPeerActivity_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/GetPeerActivity"
 	Node_GetRuntimeStats_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/GetRuntimeStats"
 	Node_OpenLogs_FullMethodName            = "/papiliovpn.wireguard.node.v1.Node/OpenLogs"
+	Node_ProbeEgress_FullMethodName         = "/papiliovpn.wireguard.node.v1.Node/ProbeEgress"
 )
 
 // NodeClient is the client API for Node service.
@@ -47,6 +48,7 @@ type NodeClient interface {
 	GetPeerActivity(ctx context.Context, in *PeerActivityRequest, opts ...grpc.CallOption) (*PeerActivityResult, error)
 	GetRuntimeStats(ctx context.Context, in *RuntimeStatsRequest, opts ...grpc.CallOption) (*RuntimeStatsResult, error)
 	OpenLogs(ctx context.Context, in *LogRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogRecord], error)
+	ProbeEgress(ctx context.Context, in *EgressRequest, opts ...grpc.CallOption) (*EgressResult, error)
 }
 
 type nodeClient struct {
@@ -179,6 +181,16 @@ func (c *nodeClient) OpenLogs(ctx context.Context, in *LogRequest, opts ...grpc.
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type Node_OpenLogsClient = grpc.ServerStreamingClient[LogRecord]
 
+func (c *nodeClient) ProbeEgress(ctx context.Context, in *EgressRequest, opts ...grpc.CallOption) (*EgressResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EgressResult)
+	err := c.cc.Invoke(ctx, Node_ProbeEgress_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NodeServer is the server API for Node service.
 // All implementations must embed UnimplementedNodeServer
 // for forward compatibility.
@@ -194,6 +206,7 @@ type NodeServer interface {
 	GetPeerActivity(context.Context, *PeerActivityRequest) (*PeerActivityResult, error)
 	GetRuntimeStats(context.Context, *RuntimeStatsRequest) (*RuntimeStatsResult, error)
 	OpenLogs(*LogRequest, grpc.ServerStreamingServer[LogRecord]) error
+	ProbeEgress(context.Context, *EgressRequest) (*EgressResult, error)
 	mustEmbedUnimplementedNodeServer()
 }
 
@@ -236,6 +249,9 @@ func (UnimplementedNodeServer) GetRuntimeStats(context.Context, *RuntimeStatsReq
 }
 func (UnimplementedNodeServer) OpenLogs(*LogRequest, grpc.ServerStreamingServer[LogRecord]) error {
 	return status.Error(codes.Unimplemented, "method OpenLogs not implemented")
+}
+func (UnimplementedNodeServer) ProbeEgress(context.Context, *EgressRequest) (*EgressResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method ProbeEgress not implemented")
 }
 func (UnimplementedNodeServer) mustEmbedUnimplementedNodeServer() {}
 func (UnimplementedNodeServer) testEmbeddedByValue()              {}
@@ -438,6 +454,24 @@ func _Node_OpenLogs_Handler(srv interface{}, stream grpc.ServerStream) error {
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type Node_OpenLogsServer = grpc.ServerStreamingServer[LogRecord]
 
+func _Node_ProbeEgress_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EgressRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServer).ProbeEgress(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Node_ProbeEgress_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServer).ProbeEgress(ctx, req.(*EgressRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Node_ServiceDesc is the grpc.ServiceDesc for Node service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -480,6 +514,10 @@ var Node_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetRuntimeStats",
 			Handler:    _Node_GetRuntimeStats_Handler,
+		},
+		{
+			MethodName: "ProbeEgress",
+			Handler:    _Node_ProbeEgress_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

@@ -85,13 +85,13 @@ func wireError(err error) error {
 	case codes.DeadlineExceeded:
 		return context.DeadlineExceeded
 	case codes.ResourceExhausted:
-		if st.Message() == "log_lag" {
-			return &contract.Error{Code: "log_lag"}
+		if st.Message() == "log_lag" || st.Message() == "egress_probe_busy" {
+			return &contract.Error{Code: st.Message()}
 		}
 		return &contract.Error{Code: "request_too_large"}
 	}
 	switch st.Message() {
-	case "invalid_config", "stale_execution", "interface_not_started", "peer_sync_failed", "peer_sample_failed", "peer_state_unknown", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
+	case "invalid_config", "stale_execution", "egress_probe_disabled", "interface_not_started", "peer_sync_failed", "peer_sample_failed", "peer_state_unknown", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
 		return &contract.Error{Code: st.Message()}
 	default:
 		return err

@@ -107,6 +107,12 @@ func launch(t *testing.T, proc *exec.Cmd) func() {
 
 func tunnel(t *testing.T, id int, serverKey, peerPrivate string, port uint16) (func(), func(int)) {
 	t.Helper()
+	ping, send, _ := startTunnel(t, id, serverKey, peerPrivate, port)
+	return ping, send
+}
+
+func startTunnel(t *testing.T, id int, serverKey, peerPrivate string, port uint16) (func(), func(int), string) {
+	t.Helper()
 	proc := exec.Command("unshare", "--net", "sleep", "55")
 	t.Cleanup(launch(t, proc))
 	ns := fmt.Sprintf("/proc/%d/ns/net", proc.Process.Pid)
@@ -143,7 +149,7 @@ func tunnel(t *testing.T, id int, serverKey, peerPrivate string, port uint16) (f
 			t.Helper()
 			peer("", "bash", "-c", `printf asymmetric > "/dev/udp/$1/$2"`, "wg-fixture",
 				subnet+".1", strconv.Itoa(port))
-		}
+		}, ns
 }
 
 func run(t *testing.T, input, program string, args ...string) string {
