@@ -31,7 +31,7 @@ func nativeBinary(t *testing.T) string {
 	return binary
 }
 
-func startNode(t *testing.T, binary, transport string, delay bool) (*bridge.Client, string) {
+func startNode(t *testing.T, binary, transport string, delay bool, settings ...string) (*bridge.Client, string) {
 	t.Helper()
 	dir, err := os.MkdirTemp("", "pvnwg-")
 	if err != nil {
@@ -40,6 +40,7 @@ func startNode(t *testing.T, binary, transport string, delay bool) (*bridge.Clie
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
 	httpSocket, rpcSocket := filepath.Join(dir, "http.sock"), filepath.Join(dir, "grpc.sock")
 	args := []string{binary, "-socket", httpSocket, "-grpc-socket", rpcSocket}
+	args = append(args, settings...)
 	if delay {
 		args = append([]string{"strace", "-qq", "-f", "-o", filepath.Join(dir, "native.trace"),
 			"-e", "trace=sendmsg,sendto", "-e", "inject=sendmsg,sendto:delay_enter=125ms"}, args...)

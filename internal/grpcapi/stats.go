@@ -14,3 +14,25 @@ func (c *Client) InterfaceTraffic(ctx context.Context, id string, reset bool) (c
 	}
 	return contract.Traffic{UplinkBytes: result.GetUplinkBytes(), DownlinkBytes: result.GetDownlinkBytes()}, nil
 }
+
+func (c *Client) PeerTraffic(ctx context.Context, id, peerID string, reset bool) ([]contract.PeerUsage, error) {
+	result, err := c.rpc.GetPeerTraffic(ctx, &nodev1.PeerTrafficRequest{ExecutionId: id, PeerId: peerID, ResetBaseline: reset})
+	if err != nil {
+		return nil, wireError(err)
+	}
+	rows := make([]contract.PeerUsage, 0, len(result.GetRows()))
+	for _, u := range result.GetRows() {
+		rows = append(rows, contract.PeerUsage{ID: u.GetId(), PublicKey: u.GetPublicKey(), Retired: u.GetRetired(),
+			Traffic: contract.Traffic{UplinkBytes: u.GetTraffic().GetUplinkBytes(), DownlinkBytes: u.GetTraffic().GetDownlinkBytes()}})
+	}
+	return rows, nil
+}
+
+func (c *Client) PeerActivity(ctx context.Context, id, peerID string) (contract.PeerActivity, error) {
+	result, err := c.rpc.GetPeerActivity(ctx, &nodev1.PeerActivityRequest{ExecutionId: id, PeerId: peerID})
+	if err != nil {
+		return contract.PeerActivity{}, wireError(err)
+	}
+	return contract.PeerActivity{ID: result.GetId(), Online: result.GetOnline(), EndpointIP: result.GetEndpointIp(),
+		LastActiveUnix: result.GetLastActiveUnix(), LastHandshakeUnix: result.GetLastHandshakeUnix()}, nil
+}

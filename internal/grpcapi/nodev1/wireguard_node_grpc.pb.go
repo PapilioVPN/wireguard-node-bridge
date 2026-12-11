@@ -26,6 +26,8 @@ const (
 	Node_UpdatePeers_FullMethodName         = "/papiliovpn.wireguard.node.v1.Node/UpdatePeers"
 	Node_UpdatePeersChunked_FullMethodName  = "/papiliovpn.wireguard.node.v1.Node/UpdatePeersChunked"
 	Node_GetInterfaceTraffic_FullMethodName = "/papiliovpn.wireguard.node.v1.Node/GetInterfaceTraffic"
+	Node_GetPeerTraffic_FullMethodName      = "/papiliovpn.wireguard.node.v1.Node/GetPeerTraffic"
+	Node_GetPeerActivity_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/GetPeerActivity"
 )
 
 // NodeClient is the client API for Node service.
@@ -39,6 +41,8 @@ type NodeClient interface {
 	UpdatePeers(ctx context.Context, in *UpdatePeersRequest, opts ...grpc.CallOption) (*SyncResult, error)
 	UpdatePeersChunked(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[UpdatePeersChunk, SyncResult], error)
 	GetInterfaceTraffic(ctx context.Context, in *InterfaceTrafficRequest, opts ...grpc.CallOption) (*Traffic, error)
+	GetPeerTraffic(ctx context.Context, in *PeerTrafficRequest, opts ...grpc.CallOption) (*PeerTrafficResult, error)
+	GetPeerActivity(ctx context.Context, in *PeerActivityRequest, opts ...grpc.CallOption) (*PeerActivityResult, error)
 }
 
 type nodeClient struct {
@@ -122,6 +126,26 @@ func (c *nodeClient) GetInterfaceTraffic(ctx context.Context, in *InterfaceTraff
 	return out, nil
 }
 
+func (c *nodeClient) GetPeerTraffic(ctx context.Context, in *PeerTrafficRequest, opts ...grpc.CallOption) (*PeerTrafficResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PeerTrafficResult)
+	err := c.cc.Invoke(ctx, Node_GetPeerTraffic_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *nodeClient) GetPeerActivity(ctx context.Context, in *PeerActivityRequest, opts ...grpc.CallOption) (*PeerActivityResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PeerActivityResult)
+	err := c.cc.Invoke(ctx, Node_GetPeerActivity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NodeServer is the server API for Node service.
 // All implementations must embed UnimplementedNodeServer
 // for forward compatibility.
@@ -133,6 +157,8 @@ type NodeServer interface {
 	UpdatePeers(context.Context, *UpdatePeersRequest) (*SyncResult, error)
 	UpdatePeersChunked(grpc.ClientStreamingServer[UpdatePeersChunk, SyncResult]) error
 	GetInterfaceTraffic(context.Context, *InterfaceTrafficRequest) (*Traffic, error)
+	GetPeerTraffic(context.Context, *PeerTrafficRequest) (*PeerTrafficResult, error)
+	GetPeerActivity(context.Context, *PeerActivityRequest) (*PeerActivityResult, error)
 	mustEmbedUnimplementedNodeServer()
 }
 
@@ -163,6 +189,12 @@ func (UnimplementedNodeServer) UpdatePeersChunked(grpc.ClientStreamingServer[Upd
 }
 func (UnimplementedNodeServer) GetInterfaceTraffic(context.Context, *InterfaceTrafficRequest) (*Traffic, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetInterfaceTraffic not implemented")
+}
+func (UnimplementedNodeServer) GetPeerTraffic(context.Context, *PeerTrafficRequest) (*PeerTrafficResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPeerTraffic not implemented")
+}
+func (UnimplementedNodeServer) GetPeerActivity(context.Context, *PeerActivityRequest) (*PeerActivityResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPeerActivity not implemented")
 }
 func (UnimplementedNodeServer) mustEmbedUnimplementedNodeServer() {}
 func (UnimplementedNodeServer) testEmbeddedByValue()              {}
@@ -300,6 +332,42 @@ func _Node_GetInterfaceTraffic_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Node_GetPeerTraffic_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PeerTrafficRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServer).GetPeerTraffic(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Node_GetPeerTraffic_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServer).GetPeerTraffic(ctx, req.(*PeerTrafficRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Node_GetPeerActivity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PeerActivityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServer).GetPeerActivity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Node_GetPeerActivity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServer).GetPeerActivity(ctx, req.(*PeerActivityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Node_ServiceDesc is the grpc.ServiceDesc for Node service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -330,6 +398,14 @@ var Node_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetInterfaceTraffic",
 			Handler:    _Node_GetInterfaceTraffic_Handler,
+		},
+		{
+			MethodName: "GetPeerTraffic",
+			Handler:    _Node_GetPeerTraffic_Handler,
+		},
+		{
+			MethodName: "GetPeerActivity",
+			Handler:    _Node_GetPeerActivity_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

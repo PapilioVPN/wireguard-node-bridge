@@ -12,6 +12,8 @@ service Node {
   rpc UpdatePeers(UpdatePeersRequest) returns (SyncResult);
   rpc UpdatePeersChunked(stream UpdatePeersChunk) returns (SyncResult);
   rpc GetInterfaceTraffic(InterfaceTrafficRequest) returns (Traffic);
+  rpc GetPeerTraffic(PeerTrafficRequest) returns (PeerTrafficResult);
+  rpc GetPeerActivity(PeerActivityRequest) returns (PeerActivityResult);
 }
 
 message Empty {}
@@ -97,4 +99,34 @@ message InterfaceTrafficRequest {
 message Traffic {
   uint64 uplink_bytes = 1;
   uint64 downlink_bytes = 2;
+}
+
+message PeerTrafficRequest {
+  string execution_id = 1;
+  string peer_id = 2;
+  bool reset_baseline = 3;
+}
+
+message PeerUsage {
+  string id = 1;
+  string public_key = 2;
+  Traffic traffic = 3;
+  bool retired = 4;
+}
+
+message PeerTrafficResult {
+  repeated PeerUsage rows = 1;
+}
+
+message PeerActivityRequest {
+  string execution_id = 1;
+  string peer_id = 2;
+}
+
+message PeerActivityResult {
+  string id = 1;
+  bool online = 2;
+  string endpoint_ip = 3;
+  int64 last_active_unix = 4;
+  int64 last_handshake_unix = 5;
 }

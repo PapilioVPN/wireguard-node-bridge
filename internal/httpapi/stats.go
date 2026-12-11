@@ -16,3 +16,26 @@ func (c *Client) InterfaceTraffic(ctx context.Context, id string, reset bool) (c
 	err := c.request(ctx, http.MethodPost, "/v1/stats/interface", req, &result)
 	return result, err
 }
+
+func (c *Client) PeerTraffic(ctx context.Context, id, peerID string, reset bool) ([]contract.PeerUsage, error) {
+	req := struct {
+		ExecutionID string `json:"execution_id"`
+		PeerID      string `json:"peer_id"`
+		Reset       bool   `json:"reset"`
+	}{ExecutionID: id, PeerID: peerID, Reset: reset}
+	var result struct {
+		Rows []contract.PeerUsage `json:"rows"`
+	}
+	err := c.request(ctx, http.MethodPost, "/v1/stats/peers", req, &result)
+	return result.Rows, err
+}
+
+func (c *Client) PeerActivity(ctx context.Context, id, peerID string) (contract.PeerActivity, error) {
+	req := struct {
+		ExecutionID string `json:"execution_id"`
+		PeerID      string `json:"peer_id"`
+	}{ExecutionID: id, PeerID: peerID}
+	var result contract.PeerActivity
+	err := c.request(ctx, http.MethodPost, "/v1/stats/peers/activity", req, &result)
+	return result, err
+}

@@ -88,7 +88,7 @@ func wireError(err error) error {
 		return &contract.Error{Code: "request_too_large"}
 	}
 	switch st.Message() {
-	case "invalid_config", "stale_execution", "interface_not_started", "peer_sync_failed", "peer_state_unknown", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
+	case "invalid_config", "stale_execution", "interface_not_started", "peer_sync_failed", "peer_sample_failed", "peer_state_unknown", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
 		return &contract.Error{Code: st.Message()}
 	default:
 		return err
