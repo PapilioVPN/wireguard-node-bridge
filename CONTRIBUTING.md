@@ -30,3 +30,7 @@ Use the active execution ID from Info when invoking Stop.
 **SyncPeers** takes a complete roster scoped to an execution ID. Its
 integration case verifies that an unrelated peer retains its real handshake
 and counters when the roster changes.
+
+The targeted-peer integration case exercises **UpdatePeer**,
+**UpdatePeers**, and **UpdatePeersChunked**. These operations preserve
+peers outside the batch. A complete replacement is **SyncPeers**.

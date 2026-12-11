@@ -7,3 +7,11 @@ type SyncResult struct {
 	Removed       uint32   `json:"removed"`
 	ExcludedPeers []string `json:"excluded_peers,omitempty"`
 }
+
+// PeerChange explicitly replaces or removes one peer in a partial roster.
+type PeerChange struct {
+	Peer
+	Remove bool `json:"remove,omitempty"`
+}
+
+const MaxChunks = 1024

@@ -52,9 +52,13 @@ func startRequest(in contract.StartRequest) *nodev1.StartRequest {
 func encodePeers(in []contract.Peer) []*nodev1.Peer {
 	out := make([]*nodev1.Peer, 0, len(in))
 	for _, p := range in {
-		out = append(out, &nodev1.Peer{Id: p.ID, PublicKey: p.PublicKey, AllowedIps: prefixes(p.AllowedIPs)})
+		out = append(out, encodePeer(p))
 	}
 	return out
+}
+
+func encodePeer(p contract.Peer) *nodev1.Peer {
+	return &nodev1.Peer{Id: p.ID, PublicKey: p.PublicKey, AllowedIps: prefixes(p.AllowedIPs)}
 }
 
 func prefixes(values []netip.Prefix) []string {

@@ -22,6 +22,8 @@ type operations interface {
 	Info(context.Context) (Info, error)
 	Stop(context.Context, string) error
 	SyncPeers(context.Context, string, []Peer) (SyncResult, error)
+	UpdatePeers(context.Context, string, []PeerChange) (SyncResult, error)
+	UpdatePeersChunked(context.Context, string, [][]PeerChange) (SyncResult, error)
 }
 
 // Client can be reused by multiple goroutines.

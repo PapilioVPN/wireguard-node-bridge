@@ -9,6 +9,8 @@ service Node {
   rpc GetInfo(Empty) returns (Info);
   rpc Stop(StopRequest) returns (Empty);
   rpc SyncPeers(SyncPeersRequest) returns (SyncResult);
+  rpc UpdatePeers(UpdatePeersRequest) returns (SyncResult);
+  rpc UpdatePeersChunked(stream UpdatePeersChunk) returns (SyncResult);
 }
 
 message Empty {}
@@ -67,4 +69,21 @@ message SyncResult {
   uint32 updated = 2;
   uint32 removed = 3;
   repeated string excluded_peers = 4;
+}
+
+message PeerChange {
+  Peer peer = 1;
+  bool remove = 2;
+}
+
+message UpdatePeersRequest {
+  string execution_id = 1;
+  repeated PeerChange changes = 2;
+}
+
+message UpdatePeersChunk {
+  string execution_id = 1;
+  uint32 index = 2;
+  bool last = 3;
+  repeated PeerChange changes = 4;
 }

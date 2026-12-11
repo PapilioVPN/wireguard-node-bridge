@@ -57,12 +57,16 @@ func (c *Client) request(ctx context.Context, method, route string, input, outpu
 		}
 		body = bytes.NewReader(data)
 	}
+	return c.send(ctx, method, route, "application/json", body, output)
+}
+
+func (c *Client) send(ctx context.Context, method, route, contentType string, body io.Reader, output any) error {
 	req, err := http.NewRequestWithContext(ctx, method, "http://localhost"+route, body)
 	if err != nil {
 		return err
 	}
-	if input != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if body != nil {
+		req.Header.Set("Content-Type", contentType)
 	}
 	response, err := c.http.Do(req)
 	if err != nil {

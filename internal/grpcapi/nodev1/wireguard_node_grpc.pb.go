@@ -19,10 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Node_Start_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/Start"
-	Node_GetInfo_FullMethodName   = "/papiliovpn.wireguard.node.v1.Node/GetInfo"
-	Node_Stop_FullMethodName      = "/papiliovpn.wireguard.node.v1.Node/Stop"
-	Node_SyncPeers_FullMethodName = "/papiliovpn.wireguard.node.v1.Node/SyncPeers"
+	Node_Start_FullMethodName              = "/papiliovpn.wireguard.node.v1.Node/Start"
+	Node_GetInfo_FullMethodName            = "/papiliovpn.wireguard.node.v1.Node/GetInfo"
+	Node_Stop_FullMethodName               = "/papiliovpn.wireguard.node.v1.Node/Stop"
+	Node_SyncPeers_FullMethodName          = "/papiliovpn.wireguard.node.v1.Node/SyncPeers"
+	Node_UpdatePeers_FullMethodName        = "/papiliovpn.wireguard.node.v1.Node/UpdatePeers"
+	Node_UpdatePeersChunked_FullMethodName = "/papiliovpn.wireguard.node.v1.Node/UpdatePeersChunked"
 )
 
 // NodeClient is the client API for Node service.
@@ -33,6 +35,8 @@ type NodeClient interface {
 	GetInfo(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Info, error)
 	Stop(ctx context.Context, in *StopRequest, opts ...grpc.CallOption) (*Empty, error)
 	SyncPeers(ctx context.Context, in *SyncPeersRequest, opts ...grpc.CallOption) (*SyncResult, error)
+	UpdatePeers(ctx context.Context, in *UpdatePeersRequest, opts ...grpc.CallOption) (*SyncResult, error)
+	UpdatePeersChunked(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[UpdatePeersChunk, SyncResult], error)
 }
 
 type nodeClient struct {
@@ -83,6 +87,29 @@ func (c *nodeClient) SyncPeers(ctx context.Context, in *SyncPeersRequest, opts .
 	return out, nil
 }
 
+func (c *nodeClient) UpdatePeers(ctx context.Context, in *UpdatePeersRequest, opts ...grpc.CallOption) (*SyncResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SyncResult)
+	err := c.cc.Invoke(ctx, Node_UpdatePeers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *nodeClient) UpdatePeersChunked(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[UpdatePeersChunk, SyncResult], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &Node_ServiceDesc.Streams[0], Node_UpdatePeersChunked_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[UpdatePeersChunk, SyncResult]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Node_UpdatePeersChunkedClient = grpc.ClientStreamingClient[UpdatePeersChunk, SyncResult]
+
 // NodeServer is the server API for Node service.
 // All implementations must embed UnimplementedNodeServer
 // for forward compatibility.
@@ -91,6 +118,8 @@ type NodeServer interface {
 	GetInfo(context.Context, *Empty) (*Info, error)
 	Stop(context.Context, *StopRequest) (*Empty, error)
 	SyncPeers(context.Context, *SyncPeersRequest) (*SyncResult, error)
+	UpdatePeers(context.Context, *UpdatePeersRequest) (*SyncResult, error)
+	UpdatePeersChunked(grpc.ClientStreamingServer[UpdatePeersChunk, SyncResult]) error
 	mustEmbedUnimplementedNodeServer()
 }
 
@@ -112,6 +141,12 @@ func (UnimplementedNodeServer) Stop(context.Context, *StopRequest) (*Empty, erro
 }
 func (UnimplementedNodeServer) SyncPeers(context.Context, *SyncPeersRequest) (*SyncResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncPeers not implemented")
+}
+func (UnimplementedNodeServer) UpdatePeers(context.Context, *UpdatePeersRequest) (*SyncResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePeers not implemented")
+}
+func (UnimplementedNodeServer) UpdatePeersChunked(grpc.ClientStreamingServer[UpdatePeersChunk, SyncResult]) error {
+	return status.Error(codes.Unimplemented, "method UpdatePeersChunked not implemented")
 }
 func (UnimplementedNodeServer) mustEmbedUnimplementedNodeServer() {}
 func (UnimplementedNodeServer) testEmbeddedByValue()              {}
@@ -206,6 +241,31 @@ func _Node_SyncPeers_Handler(srv interface{}, ctx context.Context, dec func(inte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Node_UpdatePeers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePeersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServer).UpdatePeers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Node_UpdatePeers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServer).UpdatePeers(ctx, req.(*UpdatePeersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Node_UpdatePeersChunked_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(NodeServer).UpdatePeersChunked(&grpc.GenericServerStream[UpdatePeersChunk, SyncResult]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Node_UpdatePeersChunkedServer = grpc.ClientStreamingServer[UpdatePeersChunk, SyncResult]
+
 // Node_ServiceDesc is the grpc.ServiceDesc for Node service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -229,7 +289,17 @@ var Node_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "SyncPeers",
 			Handler:    _Node_SyncPeers_Handler,
 		},
+		{
+			MethodName: "UpdatePeers",
+			Handler:    _Node_UpdatePeers_Handler,
+		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "UpdatePeersChunked",
+			Handler:       _Node_UpdatePeersChunked_Handler,
+			ClientStreams: true,
+		},
+	},
 	Metadata: "wireguard_node.proto",
 }
