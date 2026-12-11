@@ -1,0 +1,43 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GOWORK: 'off'
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0
+        with:
+          go-version-file: go.mod
+      - name: Prepare the disposable Linux runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends wireguard-tools nftables iproute2 iputils-ping strace
+          sudo modprobe wireguard
+          if [[ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: Check both transports and the standalone consumer against the released Node
+        run: |
+          fixture="$RUNNER_TEMP/wireguard-node"
+          bash scripts/ci/native-fixture.sh "$fixture"
+          binary="$fixture/wireguard-node/bin/wireguard-node"
+          test -z "$(gofmt -l bridge internal integration)"
+          go mod tidy -diff
+          go vet ./...
+          go test -race -count=1 ./...
+          bash scripts/ci/native-test.sh "$binary"
+          bash scripts/ci/check-consumer.sh "$binary"

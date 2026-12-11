@@ -1,0 +1,79 @@
+name: Publish Go module
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Go module release tag
+        required: true
+        type: string
+      check_run_id:
+        description: Successful Checks run ID for the current main commit
+        required: true
+        type: string
+      notes:
+        description: Release notes in Markdown
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: wireguard-node-bridge-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish the checked module revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          CHECK_RUN_ID: ${{ inputs.check_run_id }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+        run: |
+          set -u
+          [[ "$TAG" =~ ^v[01]\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          [[ "$CHECK_RUN_ID" =~ ^[0-9]+$ ]]
+          test -n "$RELEASE_NOTES"
+          run="repos/$GH_REPO/actions/runs/$CHECK_RUN_ID"
+          evidence=$(gh api "$run" --jq '[.path, .head_branch, .head_sha, .head_repository.full_name, .event, .status, .conclusion] | join(" ")')
+          test "$evidence" = ".github/workflows/check.yml main $GITHUB_SHA $GH_REPO push completed success"
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          notes=$(mktemp)
+          printf '%s\n' "$RELEASE_NOTES" > "$notes"
+          release_type=(--latest)
+          if [[ "$TAG" == *-* ]]; then release_type=(--prerelease); fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "PapilioVPN WireGuard Node Bridge $TAG" \
+            --notes-file "$notes" "${release_type[@]}"
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Resolve the released Go tag without a module replacement
+        env:
+          GOWORK: 'off'
+          TAG: ${{ inputs.tag }}
+        run: |
+          fixture="$RUNNER_TEMP/wireguard-node"
+          bash scripts/ci/native-fixture.sh "$fixture"
+          bash scripts/ci/check-consumer.sh "$fixture/wireguard-node/bin/wireguard-node" "$TAG"

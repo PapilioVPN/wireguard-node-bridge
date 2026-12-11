@@ -38,3 +38,20 @@ peers outside the batch. A complete replacement is **SyncPeers**.
 **InterfaceTraffic** reads or resets byte deltas for an execution. The
 integration fixture sends one-way UDP through the native tunnel so that
 the two named directions cannot be accidentally swapped.
+
+## Release
+
+Checks downloads the exact companion Node archive recorded in
+`scripts/ci/node-release.txt` (tag, commit, SHA-256). It compares the
+versioned schema, exercises both live transports and builds a standalone Go
+module from the README example.
+
+Run Publish Go module on main with the tag, the successful Checks run ID for
+that commit, and release notes. After publishing, the workflow resolves the tag in a clean client module
+with no replacement and runs the README example. To repeat that check:
+
+```bash
+fixture=$(mktemp -d)
+bash scripts/ci/native-fixture.sh "$fixture"
+bash scripts/ci/check-consumer.sh "$fixture/wireguard-node/bin/wireguard-node" v1.0.0
+```
