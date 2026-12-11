@@ -1,9 +1,18 @@
 # Packages and connection
 
 The public Go package is `github.com/PapilioVPN/wireguard-node-bridge/bridge`
-and requires Go 1.26.11 or newer. It is an independent Go module. WireGuard
+and requires Go 1.26.12 or newer. It is an independent Go module. WireGuard
 Node owns the kernel operations and private wire contract. The Bridge does
 not require a Go workspace or import the daemon implementation.
+
+## Use a release
+
+```sh
+go get github.com/PapilioVPN/wireguard-node-bridge/bridge@v1.0.0
+```
+
+The first release is verified with WireGuard Node v1.0.0 on both private
+transports.
 
 ## Use a local checkout
 

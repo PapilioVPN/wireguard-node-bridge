@@ -15,11 +15,10 @@
 
 ## 安装
 
-在 Go 1.26.11 或更高版本的模块中使用 WireGuard Node Bridge 的本地检出。当前尚未发布公开标签。
+请在使用 Go 1.26.12 或更高版本的模块中添加 WireGuard Node Bridge 库。
 
 ```sh
-go mod edit -require=github.com/PapilioVPN/wireguard-node-bridge@v0.0.0
-go mod edit -replace=github.com/PapilioVPN/wireguard-node-bridge=/absolute/path/to/wireguard-node-bridge
+go get github.com/PapilioVPN/wireguard-node-bridge/bridge@v1.0.0
 ```
 
 ## 使用示例

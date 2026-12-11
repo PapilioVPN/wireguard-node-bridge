@@ -15,11 +15,10 @@
 
 ## Установка
 
-В своём модуле Go версии 1.26.11 или новее используйте локальную копию WireGuard Node Bridge. Публичный тег пока не выпущен.
+Добавьте библиотеку WireGuard Node Bridge в свой модуль на Go 1.26.12 или новее.
 
 ```sh
-go mod edit -require=github.com/PapilioVPN/wireguard-node-bridge@v0.0.0
-go mod edit -replace=github.com/PapilioVPN/wireguard-node-bridge=/absolute/path/to/wireguard-node-bridge
+go get github.com/PapilioVPN/wireguard-node-bridge/bridge@v1.0.0
 ```
 
 ## Пример использования

@@ -15,11 +15,10 @@
 
 ## Installation
 
-In your Go module, with Go 1.26.11 or newer, use a local checkout of WireGuard Node Bridge. There is no published tag yet.
+In your Go module, with Go 1.26.12 or newer, add the WireGuard Node Bridge library.
 
 ```sh
-go mod edit -require=github.com/PapilioVPN/wireguard-node-bridge@v0.0.0
-go mod edit -replace=github.com/PapilioVPN/wireguard-node-bridge=/absolute/path/to/wireguard-node-bridge
+go get github.com/PapilioVPN/wireguard-node-bridge/bridge@v1.0.0
 ```
 
 ## Usage Example
