@@ -1,0 +1,25 @@
+# Contributing to WireGuard Node Bridge
+
+The sole public package is
+**github.com/PapilioVPN/wireguard-node-bridge/bridge**. Use **New** for
+HTTP and **NewGRPC** for a caller-owned gRPC connection. Validate the module
+with the minimum Go in **go.mod** and set **GOWORK=off**.
+
+```bash
+go mod tidy -diff
+go vet ./...
+go test -race -count=1 ./...
+```
+
+For native acceptance, pass an absolute WireGuard Node binary to the
+integration runner. It requires a Linux kernel with WireGuard, user
+namespaces, and **ip**, **wg**, **ping**, **nsenter**, **unshare**, and
+**strace**. It tests HTTP and gRPC with transient network namespaces and
+uses a delay on native sends only for the cancellation fixture.
+
+```bash
+bash scripts/ci/native-test.sh /tmp/wireguard-node
+```
+
+The versioned WireGuard schema must match the Node copy byte for byte.
+Regenerate its private bindings using **bash scripts/ci/generate-grpc.sh**.
