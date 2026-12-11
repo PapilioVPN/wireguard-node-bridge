@@ -31,6 +31,9 @@ const (
 	Node_GetRuntimeStats_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/GetRuntimeStats"
 	Node_OpenLogs_FullMethodName            = "/papiliovpn.wireguard.node.v1.Node/OpenLogs"
 	Node_ProbeEgress_FullMethodName         = "/papiliovpn.wireguard.node.v1.Node/ProbeEgress"
+	Node_ValidateConfig_FullMethodName      = "/papiliovpn.wireguard.node.v1.Node/ValidateConfig"
+	Node_InspectInterface_FullMethodName    = "/papiliovpn.wireguard.node.v1.Node/InspectInterface"
+	Node_ListPeers_FullMethodName           = "/papiliovpn.wireguard.node.v1.Node/ListPeers"
 )
 
 // NodeClient is the client API for Node service.
@@ -49,6 +52,9 @@ type NodeClient interface {
 	GetRuntimeStats(ctx context.Context, in *RuntimeStatsRequest, opts ...grpc.CallOption) (*RuntimeStatsResult, error)
 	OpenLogs(ctx context.Context, in *LogRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogRecord], error)
 	ProbeEgress(ctx context.Context, in *EgressRequest, opts ...grpc.CallOption) (*EgressResult, error)
+	ValidateConfig(ctx context.Context, in *StartRequest, opts ...grpc.CallOption) (*Validation, error)
+	InspectInterface(ctx context.Context, in *InspectRequest, opts ...grpc.CallOption) (*InterfaceConfiguration, error)
+	ListPeers(ctx context.Context, in *PeerPageRequest, opts ...grpc.CallOption) (*PeerPage, error)
 }
 
 type nodeClient struct {
@@ -191,6 +197,36 @@ func (c *nodeClient) ProbeEgress(ctx context.Context, in *EgressRequest, opts ..
 	return out, nil
 }
 
+func (c *nodeClient) ValidateConfig(ctx context.Context, in *StartRequest, opts ...grpc.CallOption) (*Validation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Validation)
+	err := c.cc.Invoke(ctx, Node_ValidateConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *nodeClient) InspectInterface(ctx context.Context, in *InspectRequest, opts ...grpc.CallOption) (*InterfaceConfiguration, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InterfaceConfiguration)
+	err := c.cc.Invoke(ctx, Node_InspectInterface_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *nodeClient) ListPeers(ctx context.Context, in *PeerPageRequest, opts ...grpc.CallOption) (*PeerPage, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PeerPage)
+	err := c.cc.Invoke(ctx, Node_ListPeers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NodeServer is the server API for Node service.
 // All implementations must embed UnimplementedNodeServer
 // for forward compatibility.
@@ -207,6 +243,9 @@ type NodeServer interface {
 	GetRuntimeStats(context.Context, *RuntimeStatsRequest) (*RuntimeStatsResult, error)
 	OpenLogs(*LogRequest, grpc.ServerStreamingServer[LogRecord]) error
 	ProbeEgress(context.Context, *EgressRequest) (*EgressResult, error)
+	ValidateConfig(context.Context, *StartRequest) (*Validation, error)
+	InspectInterface(context.Context, *InspectRequest) (*InterfaceConfiguration, error)
+	ListPeers(context.Context, *PeerPageRequest) (*PeerPage, error)
 	mustEmbedUnimplementedNodeServer()
 }
 
@@ -252,6 +291,15 @@ func (UnimplementedNodeServer) OpenLogs(*LogRequest, grpc.ServerStreamingServer[
 }
 func (UnimplementedNodeServer) ProbeEgress(context.Context, *EgressRequest) (*EgressResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method ProbeEgress not implemented")
+}
+func (UnimplementedNodeServer) ValidateConfig(context.Context, *StartRequest) (*Validation, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateConfig not implemented")
+}
+func (UnimplementedNodeServer) InspectInterface(context.Context, *InspectRequest) (*InterfaceConfiguration, error) {
+	return nil, status.Error(codes.Unimplemented, "method InspectInterface not implemented")
+}
+func (UnimplementedNodeServer) ListPeers(context.Context, *PeerPageRequest) (*PeerPage, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListPeers not implemented")
 }
 func (UnimplementedNodeServer) mustEmbedUnimplementedNodeServer() {}
 func (UnimplementedNodeServer) testEmbeddedByValue()              {}
@@ -472,6 +520,60 @@ func _Node_ProbeEgress_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Node_ValidateConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServer).ValidateConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Node_ValidateConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServer).ValidateConfig(ctx, req.(*StartRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Node_InspectInterface_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InspectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServer).InspectInterface(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Node_InspectInterface_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServer).InspectInterface(ctx, req.(*InspectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Node_ListPeers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PeerPageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServer).ListPeers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Node_ListPeers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServer).ListPeers(ctx, req.(*PeerPageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Node_ServiceDesc is the grpc.ServiceDesc for Node service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -518,6 +620,18 @@ var Node_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ProbeEgress",
 			Handler:    _Node_ProbeEgress_Handler,
+		},
+		{
+			MethodName: "ValidateConfig",
+			Handler:    _Node_ValidateConfig_Handler,
+		},
+		{
+			MethodName: "InspectInterface",
+			Handler:    _Node_InspectInterface_Handler,
+		},
+		{
+			MethodName: "ListPeers",
+			Handler:    _Node_ListPeers_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

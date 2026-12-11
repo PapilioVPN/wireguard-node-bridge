@@ -17,6 +17,9 @@ service Node {
   rpc GetRuntimeStats(RuntimeStatsRequest) returns (RuntimeStatsResult);
   rpc OpenLogs(LogRequest) returns (stream LogRecord);
   rpc ProbeEgress(EgressRequest) returns (EgressResult);
+  rpc ValidateConfig(StartRequest) returns (Validation);
+  rpc InspectInterface(InspectRequest) returns (InterfaceConfiguration);
+  rpc ListPeers(PeerPageRequest) returns (PeerPage);
 }
 
 message Empty {}
@@ -184,4 +187,45 @@ message EgressResult {
   uint32 http_status = 3;
   uint64 elapsed_nanoseconds = 4;
   int64 observed_unix = 5;
+}
+
+message Validation {
+  string interface_name = 1;
+  uint32 listen_port = 2;
+  string public_key = 3;
+  uint32 eligible_peers = 4;
+  repeated string excluded_peers = 5;
+}
+
+message InspectRequest {
+  string execution_id = 1;
+}
+
+message InterfaceConfiguration {
+  string public_key = 1;
+  uint32 listen_port = 2;
+  uint32 mtu = 3;
+  uint32 firewall_mark = 4;
+  repeated string addresses = 5;
+}
+
+message PeerPageRequest {
+  string execution_id = 1;
+  string after = 2;
+  uint32 limit = 3;
+}
+
+message PeerObservation {
+  PeerActivityResult activity = 1;
+  string public_key = 2;
+  repeated string allowed_ips = 3;
+  bool allowed_ips_truncated = 4;
+  uint32 endpoint_port = 5;
+  Traffic native_traffic = 6;
+}
+
+message PeerPage {
+  repeated PeerObservation peers = 1;
+  string next_after = 2;
+  int64 observed_unix_nano = 3;
 }

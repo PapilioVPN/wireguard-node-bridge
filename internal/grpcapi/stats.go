@@ -33,8 +33,12 @@ func (c *Client) PeerActivity(ctx context.Context, id, peerID string) (contract.
 	if err != nil {
 		return contract.PeerActivity{}, wireError(err)
 	}
+	return decodeActivity(result), nil
+}
+
+func decodeActivity(result *nodev1.PeerActivityResult) contract.PeerActivity {
 	return contract.PeerActivity{ID: result.GetId(), Online: result.GetOnline(), EndpointIP: result.GetEndpointIp(),
-		LastActiveUnix: result.GetLastActiveUnix(), LastHandshakeUnix: result.GetLastHandshakeUnix()}, nil
+		LastActiveUnix: result.GetLastActiveUnix(), LastHandshakeUnix: result.GetLastHandshakeUnix()}
 }
 
 func (c *Client) RuntimeStats(ctx context.Context, id string) (contract.RuntimeStats, error) {

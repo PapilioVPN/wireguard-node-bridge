@@ -32,6 +32,9 @@ type operations interface {
 	RuntimeStats(context.Context, string) (RuntimeStats, error)
 	OpenLogs(context.Context, string) (LogStream, error)
 	ProbeEgress(context.Context, string) (EgressResult, error)
+	ValidateConfig(context.Context, StartRequest) (Validation, error)
+	InspectInterface(context.Context, string) (InterfaceConfiguration, error)
+	ListPeers(context.Context, string, PeerPageRequest) (PeerPage, error)
 }
 
 // Client can be reused by multiple goroutines.
