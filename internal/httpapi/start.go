@@ -69,8 +69,11 @@ func (c *Client) request(ctx context.Context, method, route string, input, outpu
 		return err
 	}
 	defer response.Body.Close()
+	if output == nil && response.StatusCode == http.StatusNoContent {
+		return nil
+	}
 	decoder := json.NewDecoder(io.LimitReader(response.Body, 4<<20))
-	if response.StatusCode == http.StatusOK {
+	if output != nil && response.StatusCode == http.StatusOK {
 		return decoder.Decode(output)
 	}
 	var out struct {

@@ -28,11 +28,12 @@ type Peer struct {
 
 // Info describes the observed interface and execution. Started is not a handshake.
 type Info struct {
-	Started     bool   `json:"started"`
-	NodeVersion string `json:"node_version"`
-	ExecutionID string `json:"execution_id,omitempty"`
-	Interface   string `json:"interface_name,omitempty"`
-	Index       int    `json:"interface_index,omitempty"`
+	Started               bool   `json:"started"`
+	NodeVersion           string `json:"node_version"`
+	WireGuardToolsVersion string `json:"wireguard_tools_version,omitempty"`
+	ExecutionID           string `json:"execution_id,omitempty"`
+	Interface             string `json:"interface_name,omitempty"`
+	Index                 int    `json:"interface_index,omitempty"`
 }
 
 // StartResult indicates whether the request reused an execution or started one.

@@ -64,7 +64,7 @@ func prefixes(values []netip.Prefix) []string {
 
 func info(out *nodev1.Info) contract.Info {
 	return contract.Info{Started: out.GetStarted(), NodeVersion: out.GetNodeVersion(), ExecutionID: out.GetExecutionId(),
-		Interface: out.GetInterfaceName(), Index: int(out.GetInterfaceIndex())}
+		Interface: out.GetInterfaceName(), Index: int(out.GetInterfaceIndex()), WireGuardToolsVersion: out.GetWireguardToolsVersion()}
 }
 
 func wireError(err error) error {
@@ -81,7 +81,7 @@ func wireError(err error) error {
 		return &contract.Error{Code: "request_too_large"}
 	}
 	switch st.Message() {
-	case "invalid_config", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
+	case "invalid_config", "stale_execution", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
 		return &contract.Error{Code: st.Message()}
 	default:
 		return err

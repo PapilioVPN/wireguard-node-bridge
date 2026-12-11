@@ -23,3 +23,6 @@ bash scripts/ci/native-test.sh /tmp/wireguard-node
 
 The versioned WireGuard schema must match the Node copy byte for byte.
 Regenerate its private bindings using **bash scripts/ci/generate-grpc.sh**.
+
+The same fixture verifies **Info** and **Stop** before and after Start.
+Use the active execution ID from Info when invoking Stop.

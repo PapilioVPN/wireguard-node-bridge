@@ -20,6 +20,7 @@ type APIError = contract.Error
 type operations interface {
 	Start(context.Context, StartRequest) (StartResult, error)
 	Info(context.Context) (Info, error)
+	Stop(context.Context, string) error
 }
 
 // Client can be reused by multiple goroutines.
@@ -62,4 +63,10 @@ func (c *Client) Start(ctx context.Context, req StartRequest) (StartResult, erro
 // Info returns the current interface and execution without applying a config.
 func (c *Client) Info(ctx context.Context) (Info, error) {
 	return c.api.Info(ctx)
+}
+
+// Stop removes the specified execution. A successful retry while stopped is
+// harmless. A different active execution is never stopped by the request.
+func (c *Client) Stop(ctx context.Context, executionID string) error {
+	return c.api.Stop(ctx, executionID)
 }

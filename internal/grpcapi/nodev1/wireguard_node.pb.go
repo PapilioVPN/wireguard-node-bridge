@@ -57,6 +57,50 @@ func (*Empty) Descriptor() ([]byte, []int) {
 	return file_wireguard_node_proto_rawDescGZIP(), []int{0}
 }
 
+type StopRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StopRequest) Reset() {
+	*x = StopRequest{}
+	mi := &file_wireguard_node_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopRequest) ProtoMessage() {}
+
+func (x *StopRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_wireguard_node_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopRequest.ProtoReflect.Descriptor instead.
+func (*StopRequest) Descriptor() ([]byte, []int) {
+	return file_wireguard_node_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *StopRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
 type StartRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	Config           *InterfaceConfig       `protobuf:"bytes,1,opt,name=config,proto3" json:"config,omitempty"`
@@ -68,7 +112,7 @@ type StartRequest struct {
 
 func (x *StartRequest) Reset() {
 	*x = StartRequest{}
-	mi := &file_wireguard_node_proto_msgTypes[1]
+	mi := &file_wireguard_node_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80,7 +124,7 @@ func (x *StartRequest) String() string {
 func (*StartRequest) ProtoMessage() {}
 
 func (x *StartRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_wireguard_node_proto_msgTypes[1]
+	mi := &file_wireguard_node_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -93,7 +137,7 @@ func (x *StartRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartRequest.ProtoReflect.Descriptor instead.
 func (*StartRequest) Descriptor() ([]byte, []int) {
-	return file_wireguard_node_proto_rawDescGZIP(), []int{1}
+	return file_wireguard_node_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *StartRequest) GetConfig() *InterfaceConfig {
@@ -131,7 +175,7 @@ type InterfaceConfig struct {
 
 func (x *InterfaceConfig) Reset() {
 	*x = InterfaceConfig{}
-	mi := &file_wireguard_node_proto_msgTypes[2]
+	mi := &file_wireguard_node_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -143,7 +187,7 @@ func (x *InterfaceConfig) String() string {
 func (*InterfaceConfig) ProtoMessage() {}
 
 func (x *InterfaceConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_wireguard_node_proto_msgTypes[2]
+	mi := &file_wireguard_node_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -156,7 +200,7 @@ func (x *InterfaceConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InterfaceConfig.ProtoReflect.Descriptor instead.
 func (*InterfaceConfig) Descriptor() ([]byte, []int) {
-	return file_wireguard_node_proto_rawDescGZIP(), []int{2}
+	return file_wireguard_node_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *InterfaceConfig) GetInterfaceName() string {
@@ -212,7 +256,7 @@ type Peer struct {
 
 func (x *Peer) Reset() {
 	*x = Peer{}
-	mi := &file_wireguard_node_proto_msgTypes[3]
+	mi := &file_wireguard_node_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -224,7 +268,7 @@ func (x *Peer) String() string {
 func (*Peer) ProtoMessage() {}
 
 func (x *Peer) ProtoReflect() protoreflect.Message {
-	mi := &file_wireguard_node_proto_msgTypes[3]
+	mi := &file_wireguard_node_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -237,7 +281,7 @@ func (x *Peer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Peer.ProtoReflect.Descriptor instead.
 func (*Peer) Descriptor() ([]byte, []int) {
-	return file_wireguard_node_proto_rawDescGZIP(), []int{3}
+	return file_wireguard_node_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Peer) GetId() string {
@@ -272,7 +316,7 @@ type StartResult struct {
 
 func (x *StartResult) Reset() {
 	*x = StartResult{}
-	mi := &file_wireguard_node_proto_msgTypes[4]
+	mi := &file_wireguard_node_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -284,7 +328,7 @@ func (x *StartResult) String() string {
 func (*StartResult) ProtoMessage() {}
 
 func (x *StartResult) ProtoReflect() protoreflect.Message {
-	mi := &file_wireguard_node_proto_msgTypes[4]
+	mi := &file_wireguard_node_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -297,7 +341,7 @@ func (x *StartResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartResult.ProtoReflect.Descriptor instead.
 func (*StartResult) Descriptor() ([]byte, []int) {
-	return file_wireguard_node_proto_rawDescGZIP(), []int{4}
+	return file_wireguard_node_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *StartResult) GetInfo() *Info {
@@ -322,19 +366,20 @@ func (x *StartResult) GetExcludedPeers() []string {
 }
 
 type Info struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Started        bool                   `protobuf:"varint,1,opt,name=started,proto3" json:"started,omitempty"`
-	NodeVersion    string                 `protobuf:"bytes,2,opt,name=node_version,json=nodeVersion,proto3" json:"node_version,omitempty"`
-	ExecutionId    string                 `protobuf:"bytes,3,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
-	InterfaceName  string                 `protobuf:"bytes,4,opt,name=interface_name,json=interfaceName,proto3" json:"interface_name,omitempty"`
-	InterfaceIndex int32                  `protobuf:"varint,5,opt,name=interface_index,json=interfaceIndex,proto3" json:"interface_index,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	Started               bool                   `protobuf:"varint,1,opt,name=started,proto3" json:"started,omitempty"`
+	NodeVersion           string                 `protobuf:"bytes,2,opt,name=node_version,json=nodeVersion,proto3" json:"node_version,omitempty"`
+	ExecutionId           string                 `protobuf:"bytes,3,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	InterfaceName         string                 `protobuf:"bytes,4,opt,name=interface_name,json=interfaceName,proto3" json:"interface_name,omitempty"`
+	InterfaceIndex        int32                  `protobuf:"varint,5,opt,name=interface_index,json=interfaceIndex,proto3" json:"interface_index,omitempty"`
+	WireguardToolsVersion string                 `protobuf:"bytes,6,opt,name=wireguard_tools_version,json=wireguardToolsVersion,proto3" json:"wireguard_tools_version,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *Info) Reset() {
 	*x = Info{}
-	mi := &file_wireguard_node_proto_msgTypes[5]
+	mi := &file_wireguard_node_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -346,7 +391,7 @@ func (x *Info) String() string {
 func (*Info) ProtoMessage() {}
 
 func (x *Info) ProtoReflect() protoreflect.Message {
-	mi := &file_wireguard_node_proto_msgTypes[5]
+	mi := &file_wireguard_node_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -359,7 +404,7 @@ func (x *Info) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Info.ProtoReflect.Descriptor instead.
 func (*Info) Descriptor() ([]byte, []int) {
-	return file_wireguard_node_proto_rawDescGZIP(), []int{5}
+	return file_wireguard_node_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Info) GetStarted() bool {
@@ -397,12 +442,21 @@ func (x *Info) GetInterfaceIndex() int32 {
 	return 0
 }
 
+func (x *Info) GetWireguardToolsVersion() string {
+	if x != nil {
+		return x.WireguardToolsVersion
+	}
+	return ""
+}
+
 var File_wireguard_node_proto protoreflect.FileDescriptor
 
 const file_wireguard_node_proto_rawDesc = "" +
 	"\n" +
 	"\x14wireguard_node.proto\x12\x1cpapiliovpn.wireguard.node.v1\"\a\n" +
-	"\x05Empty\"\xbd\x01\n" +
+	"\x05Empty\"0\n" +
+	"\vStopRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\"\xbd\x01\n" +
 	"\fStartRequest\x12E\n" +
 	"\x06config\x18\x01 \x01(\v2-.papiliovpn.wireguard.node.v1.InterfaceConfigR\x06config\x128\n" +
 	"\x05peers\x18\x02 \x03(\v2\".papiliovpn.wireguard.node.v1.PeerR\x05peers\x12,\n" +
@@ -426,16 +480,18 @@ const file_wireguard_node_proto_rawDesc = "" +
 	"\vStartResult\x126\n" +
 	"\x04info\x18\x01 \x01(\v2\".papiliovpn.wireguard.node.v1.InfoR\x04info\x12\x1a\n" +
 	"\battached\x18\x02 \x01(\bR\battached\x12%\n" +
-	"\x0eexcluded_peers\x18\x03 \x03(\tR\rexcludedPeers\"\xb6\x01\n" +
+	"\x0eexcluded_peers\x18\x03 \x03(\tR\rexcludedPeers\"\xee\x01\n" +
 	"\x04Info\x12\x18\n" +
 	"\astarted\x18\x01 \x01(\bR\astarted\x12!\n" +
 	"\fnode_version\x18\x02 \x01(\tR\vnodeVersion\x12!\n" +
 	"\fexecution_id\x18\x03 \x01(\tR\vexecutionId\x12%\n" +
 	"\x0einterface_name\x18\x04 \x01(\tR\rinterfaceName\x12'\n" +
-	"\x0finterface_index\x18\x05 \x01(\x05R\x0einterfaceIndex2\xba\x01\n" +
+	"\x0finterface_index\x18\x05 \x01(\x05R\x0einterfaceIndex\x126\n" +
+	"\x17wireguard_tools_version\x18\x06 \x01(\tR\x15wireguardToolsVersion2\x92\x02\n" +
 	"\x04Node\x12^\n" +
 	"\x05Start\x12*.papiliovpn.wireguard.node.v1.StartRequest\x1a).papiliovpn.wireguard.node.v1.StartResult\x12R\n" +
-	"\aGetInfo\x12#.papiliovpn.wireguard.node.v1.Empty\x1a\".papiliovpn.wireguard.node.v1.InfoB>Z<github.com/PapilioVPN/wireguard-node/internal/grpcapi/nodev1b\x06proto3"
+	"\aGetInfo\x12#.papiliovpn.wireguard.node.v1.Empty\x1a\".papiliovpn.wireguard.node.v1.Info\x12V\n" +
+	"\x04Stop\x12).papiliovpn.wireguard.node.v1.StopRequest\x1a#.papiliovpn.wireguard.node.v1.EmptyB>Z<github.com/PapilioVPN/wireguard-node/internal/grpcapi/nodev1b\x06proto3"
 
 var (
 	file_wireguard_node_proto_rawDescOnce sync.Once
@@ -449,25 +505,28 @@ func file_wireguard_node_proto_rawDescGZIP() []byte {
 	return file_wireguard_node_proto_rawDescData
 }
 
-var file_wireguard_node_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_wireguard_node_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_wireguard_node_proto_goTypes = []any{
 	(*Empty)(nil),           // 0: papiliovpn.wireguard.node.v1.Empty
-	(*StartRequest)(nil),    // 1: papiliovpn.wireguard.node.v1.StartRequest
-	(*InterfaceConfig)(nil), // 2: papiliovpn.wireguard.node.v1.InterfaceConfig
-	(*Peer)(nil),            // 3: papiliovpn.wireguard.node.v1.Peer
-	(*StartResult)(nil),     // 4: papiliovpn.wireguard.node.v1.StartResult
-	(*Info)(nil),            // 5: papiliovpn.wireguard.node.v1.Info
+	(*StopRequest)(nil),     // 1: papiliovpn.wireguard.node.v1.StopRequest
+	(*StartRequest)(nil),    // 2: papiliovpn.wireguard.node.v1.StartRequest
+	(*InterfaceConfig)(nil), // 3: papiliovpn.wireguard.node.v1.InterfaceConfig
+	(*Peer)(nil),            // 4: papiliovpn.wireguard.node.v1.Peer
+	(*StartResult)(nil),     // 5: papiliovpn.wireguard.node.v1.StartResult
+	(*Info)(nil),            // 6: papiliovpn.wireguard.node.v1.Info
 }
 var file_wireguard_node_proto_depIdxs = []int32{
-	2, // 0: papiliovpn.wireguard.node.v1.StartRequest.config:type_name -> papiliovpn.wireguard.node.v1.InterfaceConfig
-	3, // 1: papiliovpn.wireguard.node.v1.StartRequest.peers:type_name -> papiliovpn.wireguard.node.v1.Peer
-	5, // 2: papiliovpn.wireguard.node.v1.StartResult.info:type_name -> papiliovpn.wireguard.node.v1.Info
-	1, // 3: papiliovpn.wireguard.node.v1.Node.Start:input_type -> papiliovpn.wireguard.node.v1.StartRequest
+	3, // 0: papiliovpn.wireguard.node.v1.StartRequest.config:type_name -> papiliovpn.wireguard.node.v1.InterfaceConfig
+	4, // 1: papiliovpn.wireguard.node.v1.StartRequest.peers:type_name -> papiliovpn.wireguard.node.v1.Peer
+	6, // 2: papiliovpn.wireguard.node.v1.StartResult.info:type_name -> papiliovpn.wireguard.node.v1.Info
+	2, // 3: papiliovpn.wireguard.node.v1.Node.Start:input_type -> papiliovpn.wireguard.node.v1.StartRequest
 	0, // 4: papiliovpn.wireguard.node.v1.Node.GetInfo:input_type -> papiliovpn.wireguard.node.v1.Empty
-	4, // 5: papiliovpn.wireguard.node.v1.Node.Start:output_type -> papiliovpn.wireguard.node.v1.StartResult
-	5, // 6: papiliovpn.wireguard.node.v1.Node.GetInfo:output_type -> papiliovpn.wireguard.node.v1.Info
-	5, // [5:7] is the sub-list for method output_type
-	3, // [3:5] is the sub-list for method input_type
+	1, // 5: papiliovpn.wireguard.node.v1.Node.Stop:input_type -> papiliovpn.wireguard.node.v1.StopRequest
+	5, // 6: papiliovpn.wireguard.node.v1.Node.Start:output_type -> papiliovpn.wireguard.node.v1.StartResult
+	6, // 7: papiliovpn.wireguard.node.v1.Node.GetInfo:output_type -> papiliovpn.wireguard.node.v1.Info
+	0, // 8: papiliovpn.wireguard.node.v1.Node.Stop:output_type -> papiliovpn.wireguard.node.v1.Empty
+	6, // [6:9] is the sub-list for method output_type
+	3, // [3:6] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name
 	3, // [3:3] is the sub-list for extension extendee
 	0, // [0:3] is the sub-list for field type_name
@@ -478,14 +537,14 @@ func file_wireguard_node_proto_init() {
 	if File_wireguard_node_proto != nil {
 		return
 	}
-	file_wireguard_node_proto_msgTypes[2].OneofWrappers = []any{}
+	file_wireguard_node_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_wireguard_node_proto_rawDesc), len(file_wireguard_node_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

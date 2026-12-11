@@ -7,9 +7,14 @@ option go_package = "github.com/PapilioVPN/wireguard-node/internal/grpcapi/nodev
 service Node {
   rpc Start(StartRequest) returns (StartResult);
   rpc GetInfo(Empty) returns (Info);
+  rpc Stop(StopRequest) returns (Empty);
 }
 
 message Empty {}
+
+message StopRequest {
+  string execution_id = 1;
+}
 
 message StartRequest {
   InterfaceConfig config = 1;
@@ -44,4 +49,5 @@ message Info {
   string execution_id = 3;
   string interface_name = 4;
   int32 interface_index = 5;
+  string wireguard_tools_version = 6;
 }
