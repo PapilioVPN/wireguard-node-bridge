@@ -69,7 +69,7 @@ func TestStartNative(t *testing.T) {
 			if err != nil || !first.Started || first.Attached || first.Index == 0 || !slices.Equal(first.ExcludedPeers, []string{"excluded"}) {
 				t.Fatalf("cold Start got %+v, %v", first, err)
 			}
-			ping := tunnel(t, i, run(t, server, "wg", "pubkey"), peerPrivate, req.Config.ListenPort)
+			ping, _ := tunnel(t, i, run(t, server, "wg", "pubkey"), peerPrivate, req.Config.ListenPort)
 			ping()
 			if handshakes := strings.Fields(run(t, "", "wg", "show", name, "latest-handshakes")); len(handshakes) != 2 || handshakes[1] == "0" {
 				t.Fatal("no real WireGuard handshake")

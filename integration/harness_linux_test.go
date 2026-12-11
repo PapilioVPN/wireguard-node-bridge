@@ -97,7 +97,7 @@ func launch(t *testing.T, proc *exec.Cmd) func() {
 	}
 }
 
-func tunnel(t *testing.T, id int, serverKey, peerPrivate string, port uint16) func() {
+func tunnel(t *testing.T, id int, serverKey, peerPrivate string, port uint16) (func(), func(int)) {
 	t.Helper()
 	proc := exec.Command("unshare", "--net", "sleep", "55")
 	t.Cleanup(launch(t, proc))
@@ -129,9 +129,13 @@ func tunnel(t *testing.T, id int, serverKey, peerPrivate string, port uint16) fu
 	peer("", "ip", "addr", "add", subnet+".2/24", "dev", "wgpeer")
 	peer("", "ip", "link", "set", "wgpeer", "up")
 	return func() {
-		t.Helper()
-		peer("", "ping", "-n", "-c", "2", "-i", ".1", "-w", "3", subnet+".1")
-	}
+			t.Helper()
+			peer("", "ping", "-n", "-c", "2", "-i", ".1", "-w", "3", subnet+".1")
+		}, func(port int) {
+			t.Helper()
+			peer("", "bash", "-c", `printf asymmetric > "/dev/udp/$1/$2"`, "wg-fixture",
+				subnet+".1", strconv.Itoa(port))
+		}
 }
 
 func run(t *testing.T, input, program string, args ...string) string {

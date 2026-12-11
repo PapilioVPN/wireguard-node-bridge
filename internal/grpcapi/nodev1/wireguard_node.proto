@@ -11,6 +11,7 @@ service Node {
   rpc SyncPeers(SyncPeersRequest) returns (SyncResult);
   rpc UpdatePeers(UpdatePeersRequest) returns (SyncResult);
   rpc UpdatePeersChunked(stream UpdatePeersChunk) returns (SyncResult);
+  rpc GetInterfaceTraffic(InterfaceTrafficRequest) returns (Traffic);
 }
 
 message Empty {}
@@ -86,4 +87,14 @@ message UpdatePeersChunk {
   uint32 index = 2;
   bool last = 3;
   repeated PeerChange changes = 4;
+}
+
+message InterfaceTrafficRequest {
+  string execution_id = 1;
+  bool reset_baseline = 2;
+}
+
+message Traffic {
+  uint64 uplink_bytes = 1;
+  uint64 downlink_bytes = 2;
 }

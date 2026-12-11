@@ -37,7 +37,7 @@ func TestAuthoritativePeersNative(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			ping := tunnel(t, i, run(t, server, "wg", "pubkey"), firstPrivate, req.Config.ListenPort)
+			ping, _ := tunnel(t, i, run(t, server, "wg", "pubkey"), firstPrivate, req.Config.ListenPort)
 			ping()
 			rxTx := peerValues(t, name, first.PublicKey, "transfer")
 			handshake := peerValues(t, name, first.PublicKey, "latest-handshakes")

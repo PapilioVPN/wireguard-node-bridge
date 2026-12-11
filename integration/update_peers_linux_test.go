@@ -41,7 +41,7 @@ func TestTargetedPeersNative(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			ping := tunnel(t, i, run(t, server, "wg", "pubkey"), firstPrivate, req.Config.ListenPort)
+			ping, _ := tunnel(t, i, run(t, server, "wg", "pubkey"), firstPrivate, req.Config.ListenPort)
 			ping()
 			rxTx := peerValues(t, name, a.PublicKey, "transfer")
 			handshake := peerValues(t, name, a.PublicKey, "latest-handshakes")

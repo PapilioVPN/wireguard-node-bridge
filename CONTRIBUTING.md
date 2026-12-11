@@ -34,3 +34,7 @@ and counters when the roster changes.
 The targeted-peer integration case exercises **UpdatePeer**,
 **UpdatePeers**, and **UpdatePeersChunked**. These operations preserve
 peers outside the batch. A complete replacement is **SyncPeers**.
+
+**InterfaceTraffic** reads or resets byte deltas for an execution. The
+integration fixture sends one-way UDP through the native tunnel so that
+the two named directions cannot be accidentally swapped.
