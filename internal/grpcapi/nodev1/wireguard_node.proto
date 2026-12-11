@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package papiliovpn.wireguard.node.v1;
+
+option go_package = "github.com/PapilioVPN/wireguard-node/internal/grpcapi/nodev1";
+
+service Node {
+  rpc Start(StartRequest) returns (StartResult);
+  rpc GetInfo(Empty) returns (Info);
+}
+
+message Empty {}
+
+message StartRequest {
+  InterfaceConfig config = 1;
+  repeated Peer peers = 2;
+  uint32 keep_alive_seconds = 3;
+}
+
+message InterfaceConfig {
+  string interface_name = 1;
+  string private_key = 2;
+  string preshared_key = 3;
+  uint32 listen_port = 4;
+  optional uint32 mtu = 5;
+  repeated string addresses = 6;
+}
+
+message Peer {
+  string id = 1;
+  string public_key = 2;
+  repeated string allowed_ips = 3;
+}
+
+message StartResult {
+  Info info = 1;
+  bool attached = 2;
+  repeated string excluded_peers = 3;
+}
+
+message Info {
+  bool started = 1;
+  string node_version = 2;
+  string execution_id = 3;
+  string interface_name = 4;
+  int32 interface_index = 5;
+}
