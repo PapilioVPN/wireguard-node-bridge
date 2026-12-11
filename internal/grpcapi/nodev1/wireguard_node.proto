@@ -13,6 +13,7 @@ service Node {
   rpc UpdatePeersChunked(stream UpdatePeersChunk) returns (SyncResult);
   rpc GetInterfaceTraffic(InterfaceTrafficRequest) returns (Traffic);
   rpc GetPeerTraffic(PeerTrafficRequest) returns (PeerTrafficResult);
+  rpc DrainPeerTraffic(PeerTrafficDrainRequest) returns (PeerTrafficDrainResult);
   rpc GetPeerActivity(PeerActivityRequest) returns (PeerActivityResult);
   rpc GetRuntimeStats(RuntimeStatsRequest) returns (RuntimeStatsResult);
   rpc OpenLogs(LogRequest) returns (stream LogRecord);
@@ -136,6 +137,16 @@ message PeerUsage {
 
 message PeerTrafficResult {
   repeated PeerUsage rows = 1;
+}
+
+message PeerTrafficDrainRequest {
+  string execution_id = 1;
+  uint32 limit = 2;
+}
+
+message PeerTrafficDrainResult {
+  repeated PeerUsage rows = 1;
+  bool more = 2;
 }
 
 message PeerActivityRequest {

@@ -40,3 +40,14 @@ type RuntimeStats = contract.RuntimeStats
 func (c *Client) RuntimeStats(ctx context.Context, id string) (RuntimeStats, error) {
 	return c.api.RuntimeStats(ctx, id)
 }
+
+// DrainResult contains the rows consumed by one call. More indicates there
+// were additional rows at the moment this batch was selected.
+type DrainResult = contract.DrainResult
+
+// DrainPeerTraffic reads and resets a bounded batch of pending usage. It
+// prioritizes archived usage. The default limit is 128 and the max is 256.
+// A lost response is not replayable, just as for PeerTraffic with reset.
+func (c *Client) DrainPeerTraffic(ctx context.Context, id string, limit uint32) (DrainResult, error) {
+	return c.api.DrainPeerTraffic(ctx, id, limit)
+}

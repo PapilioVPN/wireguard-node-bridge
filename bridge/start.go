@@ -28,6 +28,7 @@ type operations interface {
 	UpdatePeersChunked(context.Context, string, [][]PeerChange) (SyncResult, error)
 	InterfaceTraffic(context.Context, string, bool) (Traffic, error)
 	PeerTraffic(context.Context, string, string, bool) ([]PeerUsage, error)
+	DrainPeerTraffic(context.Context, string, uint32) (DrainResult, error)
 	PeerActivity(context.Context, string, string) (PeerActivity, error)
 	RuntimeStats(context.Context, string) (RuntimeStats, error)
 	OpenLogs(context.Context, string) (LogStream, error)

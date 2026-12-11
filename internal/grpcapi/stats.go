@@ -20,12 +20,24 @@ func (c *Client) PeerTraffic(ctx context.Context, id, peerID string, reset bool)
 	if err != nil {
 		return nil, wireError(err)
 	}
-	rows := make([]contract.PeerUsage, 0, len(result.GetRows()))
-	for _, u := range result.GetRows() {
+	return decodeUsage(result.GetRows()), nil
+}
+
+func (c *Client) DrainPeerTraffic(ctx context.Context, id string, limit uint32) (contract.DrainResult, error) {
+	out, err := c.rpc.DrainPeerTraffic(ctx, &nodev1.PeerTrafficDrainRequest{ExecutionId: id, Limit: limit})
+	if err != nil {
+		return contract.DrainResult{}, wireError(err)
+	}
+	return contract.DrainResult{Rows: decodeUsage(out.GetRows()), More: out.GetMore()}, nil
+}
+
+func decodeUsage(wire []*nodev1.PeerUsage) []contract.PeerUsage {
+	rows := make([]contract.PeerUsage, 0, len(wire))
+	for _, u := range wire {
 		rows = append(rows, contract.PeerUsage{ID: u.GetId(), PublicKey: u.GetPublicKey(), Retired: u.GetRetired(),
 			Traffic: contract.Traffic{UplinkBytes: u.GetTraffic().GetUplinkBytes(), DownlinkBytes: u.GetTraffic().GetDownlinkBytes()}})
 	}
-	return rows, nil
+	return rows
 }
 
 func (c *Client) PeerActivity(ctx context.Context, id, peerID string) (contract.PeerActivity, error) {

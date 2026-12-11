@@ -33,3 +33,8 @@ type RuntimeStats struct {
 	PauseTotalNS    uint64 `json:"pause_total_ns"`
 	UptimeSeconds   uint64 `json:"uptime_seconds"`
 }
+
+type DrainResult struct {
+	Rows []PeerUsage `json:"rows"`
+	More bool        `json:"more"`
+}

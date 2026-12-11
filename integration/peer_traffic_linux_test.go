@@ -90,6 +90,19 @@ func TestPeerTrafficNative(t *testing.T) {
 			if row.Traffic.DownlinkBytes == 0 || row.Traffic.UplinkBytes != 0 {
 				t.Fatalf("one-way traffic = %+v", row.Traffic)
 			}
+			wait(t, 3*time.Second, func() bool { return slices.Equal(read(a.ID, false), []bridge.PeerUsage{row}) })
+			_, err = client.DrainPeerTraffic(ctx, started.ExecutionID, 257)
+			expectError(t, err, "invalid_config")
+			drained, err := client.DrainPeerTraffic(ctx, started.ExecutionID, 1)
+			if err != nil || drained.More || !slices.Equal(drained.Rows, []bridge.PeerUsage{row}) ||
+				readPeerCounters(t, name, a.PublicKey) != (bridge.Traffic{UplinkBytes: native.UplinkBytes + row.Traffic.UplinkBytes,
+					DownlinkBytes: native.DownlinkBytes + row.Traffic.DownlinkBytes}) {
+				t.Fatalf("live drain changed native counters or returned the wrong pending usage: %+v %v", drained, err)
+			}
+			check(a.ID, false)
+			native = readPeerCounters(t, name, a.PublicKey)
+			oneWay()
+			row.Traffic = subtractTraffic(readPeerCounters(t, name, a.PublicKey), native)
 			got, err := client.UpdatePeer(ctx, started.ExecutionID, bridge.PeerChange{Remove: true, Peer: bridge.Peer{ID: a.ID}})
 			expectSync(t, got, err, 0, 0, 1)
 			check(a.ID, true)
@@ -99,7 +112,10 @@ func TestPeerTrafficNative(t *testing.T) {
 			}
 			row.Retired = true
 			check("", false, row)
-			check("", true, row)
+			drained, err = client.DrainPeerTraffic(ctx, started.ExecutionID, 1)
+			if err != nil || drained.More || !slices.Equal(drained.Rows, []bridge.PeerUsage{row}) {
+				t.Fatalf("retired peer drain: %+v %v", drained, err)
+			}
 			check("", false)
 			_, err = client.PeerActivity(ctx, started.ExecutionID, "")
 			expectError(t, err, "invalid_config")
@@ -113,6 +129,8 @@ func TestPeerTrafficNative(t *testing.T) {
 				t.Fatalf("replacement execution = %+v, %v", started, err)
 			}
 			_, err = client.PeerTraffic(ctx, prev, "", true)
+			expectError(t, err, "stale_execution")
+			_, err = client.DrainPeerTraffic(ctx, prev, 1)
 			expectError(t, err, "stale_execution")
 			check("", false)
 		})

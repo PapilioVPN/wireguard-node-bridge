@@ -48,3 +48,13 @@ func (c *Client) RuntimeStats(ctx context.Context, id string) (contract.RuntimeS
 	err := c.request(ctx, http.MethodPost, "/v1/stats/runtime", req, &result)
 	return result, err
 }
+
+func (c *Client) DrainPeerTraffic(ctx context.Context, id string, limit uint32) (contract.DrainResult, error) {
+	req := struct {
+		ExecutionID string `json:"execution_id"`
+		Limit       uint32 `json:"limit"`
+	}{ExecutionID: id, Limit: limit}
+	var out contract.DrainResult
+	err := c.request(ctx, http.MethodPost, "/v1/stats/peers/drain", req, &out)
+	return out, err
+}

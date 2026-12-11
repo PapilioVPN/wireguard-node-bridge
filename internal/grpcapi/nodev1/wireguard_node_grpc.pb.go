@@ -27,6 +27,7 @@ const (
 	Node_UpdatePeersChunked_FullMethodName  = "/papiliovpn.wireguard.node.v1.Node/UpdatePeersChunked"
 	Node_GetInterfaceTraffic_FullMethodName = "/papiliovpn.wireguard.node.v1.Node/GetInterfaceTraffic"
 	Node_GetPeerTraffic_FullMethodName      = "/papiliovpn.wireguard.node.v1.Node/GetPeerTraffic"
+	Node_DrainPeerTraffic_FullMethodName    = "/papiliovpn.wireguard.node.v1.Node/DrainPeerTraffic"
 	Node_GetPeerActivity_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/GetPeerActivity"
 	Node_GetRuntimeStats_FullMethodName     = "/papiliovpn.wireguard.node.v1.Node/GetRuntimeStats"
 	Node_OpenLogs_FullMethodName            = "/papiliovpn.wireguard.node.v1.Node/OpenLogs"
@@ -48,6 +49,7 @@ type NodeClient interface {
 	UpdatePeersChunked(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[UpdatePeersChunk, SyncResult], error)
 	GetInterfaceTraffic(ctx context.Context, in *InterfaceTrafficRequest, opts ...grpc.CallOption) (*Traffic, error)
 	GetPeerTraffic(ctx context.Context, in *PeerTrafficRequest, opts ...grpc.CallOption) (*PeerTrafficResult, error)
+	DrainPeerTraffic(ctx context.Context, in *PeerTrafficDrainRequest, opts ...grpc.CallOption) (*PeerTrafficDrainResult, error)
 	GetPeerActivity(ctx context.Context, in *PeerActivityRequest, opts ...grpc.CallOption) (*PeerActivityResult, error)
 	GetRuntimeStats(ctx context.Context, in *RuntimeStatsRequest, opts ...grpc.CallOption) (*RuntimeStatsResult, error)
 	OpenLogs(ctx context.Context, in *LogRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogRecord], error)
@@ -148,6 +150,16 @@ func (c *nodeClient) GetPeerTraffic(ctx context.Context, in *PeerTrafficRequest,
 	return out, nil
 }
 
+func (c *nodeClient) DrainPeerTraffic(ctx context.Context, in *PeerTrafficDrainRequest, opts ...grpc.CallOption) (*PeerTrafficDrainResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PeerTrafficDrainResult)
+	err := c.cc.Invoke(ctx, Node_DrainPeerTraffic_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *nodeClient) GetPeerActivity(ctx context.Context, in *PeerActivityRequest, opts ...grpc.CallOption) (*PeerActivityResult, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PeerActivityResult)
@@ -239,6 +251,7 @@ type NodeServer interface {
 	UpdatePeersChunked(grpc.ClientStreamingServer[UpdatePeersChunk, SyncResult]) error
 	GetInterfaceTraffic(context.Context, *InterfaceTrafficRequest) (*Traffic, error)
 	GetPeerTraffic(context.Context, *PeerTrafficRequest) (*PeerTrafficResult, error)
+	DrainPeerTraffic(context.Context, *PeerTrafficDrainRequest) (*PeerTrafficDrainResult, error)
 	GetPeerActivity(context.Context, *PeerActivityRequest) (*PeerActivityResult, error)
 	GetRuntimeStats(context.Context, *RuntimeStatsRequest) (*RuntimeStatsResult, error)
 	OpenLogs(*LogRequest, grpc.ServerStreamingServer[LogRecord]) error
@@ -279,6 +292,9 @@ func (UnimplementedNodeServer) GetInterfaceTraffic(context.Context, *InterfaceTr
 }
 func (UnimplementedNodeServer) GetPeerTraffic(context.Context, *PeerTrafficRequest) (*PeerTrafficResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPeerTraffic not implemented")
+}
+func (UnimplementedNodeServer) DrainPeerTraffic(context.Context, *PeerTrafficDrainRequest) (*PeerTrafficDrainResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method DrainPeerTraffic not implemented")
 }
 func (UnimplementedNodeServer) GetPeerActivity(context.Context, *PeerActivityRequest) (*PeerActivityResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPeerActivity not implemented")
@@ -455,6 +471,24 @@ func _Node_GetPeerTraffic_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Node_DrainPeerTraffic_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PeerTrafficDrainRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NodeServer).DrainPeerTraffic(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Node_DrainPeerTraffic_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NodeServer).DrainPeerTraffic(ctx, req.(*PeerTrafficDrainRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Node_GetPeerActivity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PeerActivityRequest)
 	if err := dec(in); err != nil {
@@ -608,6 +642,10 @@ var Node_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetPeerTraffic",
 			Handler:    _Node_GetPeerTraffic_Handler,
+		},
+		{
+			MethodName: "DrainPeerTraffic",
+			Handler:    _Node_DrainPeerTraffic_Handler,
 		},
 		{
 			MethodName: "GetPeerActivity",
