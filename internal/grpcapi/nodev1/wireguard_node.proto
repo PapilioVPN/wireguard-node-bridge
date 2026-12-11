@@ -14,6 +14,7 @@ service Node {
   rpc GetInterfaceTraffic(InterfaceTrafficRequest) returns (Traffic);
   rpc GetPeerTraffic(PeerTrafficRequest) returns (PeerTrafficResult);
   rpc GetPeerActivity(PeerActivityRequest) returns (PeerActivityResult);
+  rpc GetRuntimeStats(RuntimeStatsRequest) returns (RuntimeStatsResult);
 }
 
 message Empty {}
@@ -129,4 +130,21 @@ message PeerActivityResult {
   string endpoint_ip = 3;
   int64 last_active_unix = 4;
   int64 last_handshake_unix = 5;
+}
+
+message RuntimeStatsRequest {
+  string execution_id = 1;
+}
+
+message RuntimeStatsResult {
+  uint64 goroutines = 1;
+  uint64 gc_cycles = 2;
+  uint64 alloc_bytes = 3;
+  uint64 total_alloc_bytes = 4;
+  uint64 sys_bytes = 5;
+  uint64 mallocs = 6;
+  uint64 frees = 7;
+  uint64 live_objects = 8;
+  uint64 pause_total_ns = 9;
+  uint64 uptime_seconds = 10;
 }

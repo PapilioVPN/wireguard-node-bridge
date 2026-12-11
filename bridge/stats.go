@@ -31,3 +31,12 @@ func (c *Client) PeerTraffic(ctx context.Context, id, peerID string, reset bool)
 func (c *Client) PeerActivity(ctx context.Context, id, peerID string) (PeerActivity, error) {
 	return c.api.PeerActivity(ctx, id, peerID)
 }
+
+// RuntimeStats contains process-scoped Go counters and execution uptime.
+type RuntimeStats = contract.RuntimeStats
+
+// RuntimeStats reads the Node process's Go runtime metrics while the owned
+// interface for the execution exists. Only uptime is scoped to the interface.
+func (c *Client) RuntimeStats(ctx context.Context, id string) (RuntimeStats, error) {
+	return c.api.RuntimeStats(ctx, id)
+}

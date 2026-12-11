@@ -27,6 +27,7 @@ type operations interface {
 	InterfaceTraffic(context.Context, string, bool) (Traffic, error)
 	PeerTraffic(context.Context, string, string, bool) ([]PeerUsage, error)
 	PeerActivity(context.Context, string, string) (PeerActivity, error)
+	RuntimeStats(context.Context, string) (RuntimeStats, error)
 }
 
 // Client can be reused by multiple goroutines.

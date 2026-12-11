@@ -20,3 +20,16 @@ type PeerActivity struct {
 	LastActiveUnix    int64  `json:"last_active_unix"`
 	LastHandshakeUnix int64  `json:"last_handshake_unix"`
 }
+
+type RuntimeStats struct {
+	Goroutines      uint64 `json:"goroutines"`
+	GCCycles        uint64 `json:"gc_cycles"`
+	AllocBytes      uint64 `json:"alloc_bytes"`
+	TotalAllocBytes uint64 `json:"total_alloc_bytes"`
+	SysBytes        uint64 `json:"sys_bytes"`
+	Mallocs         uint64 `json:"mallocs"`
+	Frees           uint64 `json:"frees"`
+	LiveObjects     uint64 `json:"live_objects"`
+	PauseTotalNS    uint64 `json:"pause_total_ns"`
+	UptimeSeconds   uint64 `json:"uptime_seconds"`
+}

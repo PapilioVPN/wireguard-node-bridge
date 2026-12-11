@@ -39,3 +39,12 @@ func (c *Client) PeerActivity(ctx context.Context, id, peerID string) (contract.
 	err := c.request(ctx, http.MethodPost, "/v1/stats/peers/activity", req, &result)
 	return result, err
 }
+
+func (c *Client) RuntimeStats(ctx context.Context, id string) (contract.RuntimeStats, error) {
+	req := struct {
+		ExecutionID string `json:"execution_id"`
+	}{ExecutionID: id}
+	var result contract.RuntimeStats
+	err := c.request(ctx, http.MethodPost, "/v1/stats/runtime", req, &result)
+	return result, err
+}
