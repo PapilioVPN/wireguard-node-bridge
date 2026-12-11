@@ -26,3 +26,7 @@ Regenerate its private bindings using **bash scripts/ci/generate-grpc.sh**.
 
 The same fixture verifies **Info** and **Stop** before and after Start.
 Use the active execution ID from Info when invoking Stop.
+
+**SyncPeers** takes a complete roster scoped to an execution ID. Its
+integration case verifies that an unrelated peer retains its real handshake
+and counters when the roster changes.

@@ -21,6 +21,7 @@ type operations interface {
 	Start(context.Context, StartRequest) (StartResult, error)
 	Info(context.Context) (Info, error)
 	Stop(context.Context, string) error
+	SyncPeers(context.Context, string, []Peer) (SyncResult, error)
 }
 
 // Client can be reused by multiple goroutines.

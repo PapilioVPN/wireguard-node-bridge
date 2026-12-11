@@ -8,6 +8,7 @@ service Node {
   rpc Start(StartRequest) returns (StartResult);
   rpc GetInfo(Empty) returns (Info);
   rpc Stop(StopRequest) returns (Empty);
+  rpc SyncPeers(SyncPeersRequest) returns (SyncResult);
 }
 
 message Empty {}
@@ -50,4 +51,20 @@ message Info {
   string interface_name = 4;
   int32 interface_index = 5;
   string wireguard_tools_version = 6;
+}
+
+message SyncPeersRequest {
+  string execution_id = 1;
+  PeerRoster roster = 2;
+}
+
+message PeerRoster {
+  repeated Peer peers = 1;
+}
+
+message SyncResult {
+  uint32 added = 1;
+  uint32 updated = 2;
+  uint32 removed = 3;
+  repeated string excluded_peers = 4;
 }

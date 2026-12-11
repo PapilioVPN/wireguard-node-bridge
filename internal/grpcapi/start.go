@@ -46,10 +46,13 @@ func startRequest(in contract.StartRequest) *nodev1.StartRequest {
 		mtu := uint32(*in.Config.MTU)
 		config.Mtu = &mtu
 	}
-	out := &nodev1.StartRequest{Config: config, KeepAliveSeconds: in.KeepAliveSeconds,
-		Peers: make([]*nodev1.Peer, 0, len(in.Peers))}
-	for _, p := range in.Peers {
-		out.Peers = append(out.Peers, &nodev1.Peer{Id: p.ID, PublicKey: p.PublicKey, AllowedIps: prefixes(p.AllowedIPs)})
+	return &nodev1.StartRequest{Config: config, KeepAliveSeconds: in.KeepAliveSeconds, Peers: encodePeers(in.Peers)}
+}
+
+func encodePeers(in []contract.Peer) []*nodev1.Peer {
+	out := make([]*nodev1.Peer, 0, len(in))
+	for _, p := range in {
+		out = append(out, &nodev1.Peer{Id: p.ID, PublicKey: p.PublicKey, AllowedIps: prefixes(p.AllowedIPs)})
 	}
 	return out
 }
@@ -81,7 +84,7 @@ func wireError(err error) error {
 		return &contract.Error{Code: "request_too_large"}
 	}
 	switch st.Message() {
-	case "invalid_config", "stale_execution", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
+	case "invalid_config", "stale_execution", "interface_not_started", "peer_sync_failed", "peer_state_unknown", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
 		return &contract.Error{Code: st.Message()}
 	default:
 		return err
