@@ -26,7 +26,11 @@ func (c *Client) Start(ctx context.Context, req contract.StartRequest) (contract
 	if err != nil {
 		return contract.StartResult{}, wireError(err)
 	}
-	return contract.StartResult{Info: info(out.GetInfo()), Attached: out.GetAttached(),
+	observed, err := info(out.GetInfo())
+	if err != nil {
+		return contract.StartResult{}, err
+	}
+	return contract.StartResult{Info: observed, Attached: out.GetAttached(),
 		ExcludedPeers: out.GetExcludedPeers()}, nil
 }
 
@@ -35,7 +39,7 @@ func (c *Client) Info(ctx context.Context) (contract.Info, error) {
 	if err != nil {
 		return contract.Info{}, wireError(err)
 	}
-	return info(out), nil
+	return info(out)
 }
 
 func startRequest(in contract.StartRequest) *nodev1.StartRequest {
@@ -46,7 +50,7 @@ func startRequest(in contract.StartRequest) *nodev1.StartRequest {
 		mtu := uint32(*in.Config.MTU)
 		config.Mtu = &mtu
 	}
-	return &nodev1.StartRequest{Config: config, KeepAliveSeconds: in.KeepAliveSeconds, Peers: encodePeers(in.Peers)}
+	return &nodev1.StartRequest{Config: config, KeepAliveSeconds: in.KeepAliveSeconds, Peers: encodePeers(in.Peers), Routing: encodeRouting(in.Routing)}
 }
 
 func encodePeers(in []contract.Peer) []*nodev1.Peer {
@@ -69,9 +73,13 @@ func prefixes(values []netip.Prefix) []string {
 	return out
 }
 
-func info(out *nodev1.Info) contract.Info {
+func info(out *nodev1.Info) (contract.Info, error) {
+	routing, err := decodeRouting(out.GetRouting())
+	if err != nil {
+		return contract.Info{}, err
+	}
 	return contract.Info{Started: out.GetStarted(), NodeVersion: out.GetNodeVersion(), ExecutionID: out.GetExecutionId(),
-		Interface: out.GetInterfaceName(), Index: int(out.GetInterfaceIndex()), WireGuardToolsVersion: out.GetWireguardToolsVersion()}
+		Interface: out.GetInterfaceName(), Index: int(out.GetInterfaceIndex()), WireGuardToolsVersion: out.GetWireguardToolsVersion(), Routing: routing}, nil
 }
 
 func wireError(err error) error {
@@ -91,7 +99,7 @@ func wireError(err error) error {
 		return &contract.Error{Code: "request_too_large"}
 	}
 	switch st.Message() {
-	case "invalid_config", "stale_execution", "egress_probe_disabled", "interface_not_started", "peer_sync_failed", "peer_sample_failed", "peer_state_unknown", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
+	case "invalid_config", "stale_execution", "egress_probe_disabled", "routing_conflict", "ipv4_forwarding_disabled", "routing_failed", "interface_not_started", "peer_sync_failed", "peer_sample_failed", "peer_state_unknown", "stop_failed", "interface_occupied", "node_closed", "native_error", "start_failed", "recovery_failed":
 		return &contract.Error{Code: st.Message()}
 	default:
 		return err

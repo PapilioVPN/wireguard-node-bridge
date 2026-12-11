@@ -12,6 +12,8 @@ import (
 
 type Config = contract.Config
 type Peer = contract.Peer
+type Routing = contract.Routing
+type PolicyRoute = contract.PolicyRoute
 type StartRequest = contract.StartRequest
 type StartResult = contract.StartResult
 type Info = contract.Info

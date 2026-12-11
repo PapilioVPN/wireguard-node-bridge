@@ -4,9 +4,10 @@ import "net/netip"
 
 // StartRequest describes the interface, initial peers, and a lease in seconds.
 type StartRequest struct {
-	Config           Config `json:"config"`
-	Peers            []Peer `json:"peers,omitempty"`
-	KeepAliveSeconds uint32 `json:"keep_alive_seconds,omitempty"`
+	Config           Config   `json:"config"`
+	Peers            []Peer   `json:"peers,omitempty"`
+	KeepAliveSeconds uint32   `json:"keep_alive_seconds,omitempty"`
+	Routing          *Routing `json:"routing,omitempty"`
 }
 
 // Config configures a native WireGuard interface. A nil MTU uses the kernel default.
@@ -28,12 +29,13 @@ type Peer struct {
 
 // Info describes the observed interface and execution. Started is not a handshake.
 type Info struct {
-	Started               bool   `json:"started"`
-	NodeVersion           string `json:"node_version"`
-	WireGuardToolsVersion string `json:"wireguard_tools_version,omitempty"`
-	ExecutionID           string `json:"execution_id,omitempty"`
-	Interface             string `json:"interface_name,omitempty"`
-	Index                 int    `json:"interface_index,omitempty"`
+	Started               bool     `json:"started"`
+	NodeVersion           string   `json:"node_version"`
+	WireGuardToolsVersion string   `json:"wireguard_tools_version,omitempty"`
+	ExecutionID           string   `json:"execution_id,omitempty"`
+	Interface             string   `json:"interface_name,omitempty"`
+	Index                 int      `json:"interface_index,omitempty"`
+	Routing               *Routing `json:"routing,omitempty"`
 }
 
 // StartResult indicates whether the request reused an execution or started one.
